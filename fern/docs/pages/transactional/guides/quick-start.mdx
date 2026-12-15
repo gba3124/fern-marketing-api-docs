@@ -36,11 +36,14 @@ To generate one: 
 
 You can make calls to the Transactional API with whichever method you usually use to make HTTP requests, but Mailchimp offers [client libraries](/tools) that make interacting with the API even simpler. 
 
+**Using cURL?** There's nothing to install. Skip ahead to [Make your first API call](#make-your-first-api-call).
+
 To install the client library for your preferred language: 
 
 <CodeBlocks>
 ```bash title="cURL"
-# No client installation necessary; just using curl
+# Nothing to install. Confirm curl is available, then skip to "Make your first API call".
+curl --version
 ```
 
 ```javascript title="Node"
@@ -56,8 +59,8 @@ composer require mailchimp/transactional
 ```ruby title="Ruby"
 # command line
 gem install MailchimpTransactional
-# or in your projects Gemfile...
-gem ‘MailchimpTransactional’, ‘~> 1.0.6’
+# or in your project's Gemfile...
+gem 'MailchimpTransactional', '~> 1.0.6'
 ```
 
 ```python title="Python"
@@ -69,6 +72,8 @@ pip install mailchimp_transactional
 
 To test that you have everything set up correctly, we'll make a simple request to the `/users/ping` endpoint. Hitting this endpoint acts as a health check on the Mailchimp Transactional API service, and will not affect your account in any way.
 
+In each sample, replace `YOUR_API_KEY` with the API key you generated in the previous step.
+
 <CodeBlocks>
 ```bash title="cURL"
 curl -sS -X POST "https://mandrillapp.com/api/1.0/users/ping" \
@@ -77,7 +82,7 @@ curl -sS -X POST "https://mandrillapp.com/api/1.0/users/ping" \
 ```
 
 ```javascript title="Node"
-const mailchimpTx = require("mailchimp_transactional")("YOUR_API_KEY");
+const mailchimpTx = require("@mailchimp/mailchimp_transactional")("YOUR_API_KEY");
 
 async function run() {
   const response = await mailchimpTx.users.ping();
@@ -89,7 +94,7 @@ run();
 
 ```php title="PHP"
 <?php
-require_once('/path/to/MailchimpTransactional/vendor/autoload.php');
+require_once(__DIR__ . '/vendor/autoload.php');
 
 function run(){
  try {
@@ -108,7 +113,7 @@ run();
 require 'MailchimpTransactional'
 
 begin
-  client = MailchimpTransactional::Client.new(ENV[‘YOUR_API_KEY’])
+  client = MailchimpTransactional::Client.new('YOUR_API_KEY')
   result = client.users.ping() # => 'PONG!'
   p result
 rescue MailchimpTransactional::ApiError => e
@@ -132,7 +137,7 @@ run()
 ```
 </CodeBlocks>
 
-If the call was successful, the response you receive will be a string reading `PONG!`. 
+If the call was successful, the response you receive will be a string reading `PONG!`. If you see an error instead, check that you replaced `YOUR_API_KEY` with your actual key. 
 
 ## Next steps
 
