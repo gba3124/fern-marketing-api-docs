@@ -1,13 +1,14 @@
 ---
-title: MCP server
-description: Query these docs from an AI agent through the Model Context Protocol.
+title: Docs MCP server
+description: Search these docs from an AI agent through the Model Context Protocol.
 ---
 
 <Note>
 **This searches documentation, not your Mailchimp account.** The server
 answers questions using this site's published content, so it works without a
-Mailchimp credential. To let an agent act on your account, call the API
-directly or use [Agent skills](/marketing/build/ai-tools/agent-skills).
+Mailchimp credential. To let an AI tool read and act on your account, use
+[Mailchimp MCP](/mcp). To build your own integration, call the API directly
+or use [Agent skills](/marketing/build/ai-tools/agent-skills).
 </Note>
 
 [Model Context Protocol](https://modelcontextprotocol.io/) (MCP) is an open
@@ -35,7 +36,7 @@ Ask it what you'd ask a person:
 
 ```bash
 claude mcp add --transport http fern_mcp_mailchimp-docs \
-  https://preview.developer.mailchimp.com/_mcp/server
+  https://mailchimp.com/developer/_mcp/server
 ```
 
 **Cursor**
@@ -43,7 +44,7 @@ claude mcp add --transport http fern_mcp_mailchimp-docs \
 Add the URL to your MCP server configuration:
 
 ```
-https://preview.developer.mailchimp.com/_mcp/server
+https://mailchimp.com/developer/_mcp/server
 ```
 
 **Claude Desktop**
@@ -56,7 +57,7 @@ under `mcpServers` in `claude_desktop_config.json`:
   "mcpServers": {
     "mailchimp-docs": {
       "type": "http",
-      "url": "https://preview.developer.mailchimp.com/_mcp/server"
+      "url": "https://mailchimp.com/developer/_mcp/server"
     }
   }
 }
@@ -71,7 +72,7 @@ Add the same server to `.vscode/mcp.json` in your project:
   "servers": {
     "mailchimp-docs": {
       "type": "http",
-      "url": "https://preview.developer.mailchimp.com/_mcp/server"
+      "url": "https://mailchimp.com/developer/_mcp/server"
     }
   }
 }
@@ -89,7 +90,7 @@ works the same way on authenticated documentation sites and public ones like
 this one.
 
 ```bash
-curl https://preview.developer.mailchimp.com/marketing/build/ai-tools/mcp-server.md
+curl https://mailchimp.com/developer/marketing/build/ai-tools/mcp-server.md
 ```
 
 Searching and fetching solve different problems: the docs-search tool finds

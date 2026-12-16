@@ -1,0 +1,56 @@
+name: sync-openapi
+
+# Pulls the latest Marketing API export, normalizes it with
+# scripts/rehoist-inline-schemas.py, and opens (or updates) a PR when it changed.
+# fern-api/sync-openapi can't be used here: it commits the raw `fern api update`
+# output with no hook to run the rehoist step first, and the raw export breaks
+# the docs publish (see "Re-vendoring the Marketing OpenAPI spec" in CLAUDE.md).
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 10 * * 4" # Weekly on Thursday at 10:00 UTC
+
+concurrency:
+  group: sync-openapi
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "lts/*"
+
+      - name: Install Fern CLI tool
+        uses: fern-api/setup-fern-cli@d07601425e9c9ede8745d71ca75c4c462d98755d # v1.0.0
+
+      - name: Pull latest spec from origin
+        run: fern api update --api mailchimp-openapi
+
+      - name: Re-hoist inline schemas
+        run: python3 scripts/rehoist-inline-schemas.py fern/apis/mailchimp-openapi/openapi.json
+
+      - name: Check API is valid
+        run: fern check
+
+      - name: Open or update pull request
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          # A PAT (Contents + Pull requests read/write) so the PR triggers
+          # fern-check and preview-docs; PRs opened with GITHUB_TOKEN do not.
+          token: ${{ secrets.OPENAPI_SYNC_TOKEN }}
+          branch: sync-openapi/marketing
+          delete-branch: true
+          add-paths: fern/apis/mailchimp-openapi/openapi.json
+          commit-message: "chore(marketing): sync Marketing OpenAPI spec"
+          title: "chore(marketing): sync Marketing OpenAPI spec"
+          body: |
+            Automated sync of `fern/apis/mailchimp-openapi/openapi.json` from the
+            `origin` in `fern/apis/mailchimp-openapi/generators.yml`, normalized
+            with `scripts/rehoist-inline-schemas.py`. `fern check` passed in the
+            workflow run that opened this PR.
