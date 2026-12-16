@@ -13,6 +13,9 @@ permissions:
 
 jobs:
   guard:
+    # The check context GitHub reports, and the name the main-branch ruleset
+    # requires. Rename both together.
+    name: synced-skills
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
