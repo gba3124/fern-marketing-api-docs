@@ -36,6 +36,10 @@ groups:
           binaryName: mcapi
           packageIdentity:
             license: Apache-2.0
+            description: Command-line interface for the Mailchimp Marketing API
+            authors:
+              - Mailchimp
+            keywords: [mailchimp, marketing, email, api, cli]
             repository: https://github.com/mailchimp/mailchimp-marketing-cli
             homepage: https://github.com/mailchimp/mailchimp-marketing-cli
         github:
@@ -56,6 +60,10 @@ groups:
           binaryName: mcapi
           packageIdentity:
             license: Apache-2.0
+            description: Command-line interface for the Mailchimp Marketing API
+            authors:
+              - Mailchimp
+            keywords: [mailchimp, marketing, email, api, cli]
             repository: https://github.com/mailchimp/mailchimp-marketing-cli
             homepage: https://github.com/mailchimp/mailchimp-marketing-cli
         github:
