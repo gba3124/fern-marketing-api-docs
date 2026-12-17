@@ -65,6 +65,10 @@ groups:
           includeApiReference: true
           packageJson:
             license: Apache-2.0
+            # Ship NOTICE in the npm package (Apache-2.0 section 4(d)); arrays merge
+            # with the generated "files" list, so dist/README/LICENSE stay.
+            files:
+              - NOTICE
             repository:
               type: git
               url: https://github.com/mailchimp/mailchimp-marketing-typescript-sdk
@@ -377,6 +381,10 @@ groups:
           includeApiReference: true
           packageJson:
             license: Apache-2.0
+            # Ship NOTICE in the npm package (Apache-2.0 section 4(d)); arrays merge
+            # with the generated "files" list, so dist/README/LICENSE stay.
+            files:
+              - NOTICE
             repository:
               type: git
               url: https://github.com/mailchimp/mailchimp-marketing-typescript-sdk
