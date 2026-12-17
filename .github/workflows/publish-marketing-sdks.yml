@@ -54,18 +54,21 @@ jobs:
         env:
           TARGET: ${{ inputs.target }}
         run: |
-          # name | repository | tag prefix | where main records its version
+          # name | repository | tag prefix | where main records its version |
+          # publish: github-release = create a GitHub release + tag; tag = push only
+          # the tag (the CLI's cargo-dist release.yml creates the GitHub Release
+          # itself, after the binaries are built)
           ALL='[
-            {"name":"typescript-sdk","repo":"mailchimp/mailchimp-marketing-typescript-sdk","prefix":"","source":"fern-metadata"},
-            {"name":"python-sdk","repo":"mailchimp/mailchimp-marketing-python-sdk","prefix":"","source":"fern-metadata"},
-            {"name":"go-sdk","repo":"mailchimp/mailchimp-marketing-go-sdk","prefix":"v","source":"fern-metadata"},
-            {"name":"java-sdk","repo":"mailchimp/mailchimp-marketing-java-sdk","prefix":"","source":"fern-metadata"},
-            {"name":"csharp-sdk","repo":"mailchimp/mailchimp-marketing-csharp-sdk","prefix":"","source":"fern-metadata"},
-            {"name":"php-sdk","repo":"mailchimp/mailchimp-marketing-php-sdk","prefix":"","source":"fern-metadata"},
-            {"name":"ruby-sdk","repo":"mailchimp/mailchimp-marketing-ruby-sdk","prefix":"","source":"fern-metadata"},
-            {"name":"swift-sdk","repo":"mailchimp/mailchimp-marketing-swift-sdk","prefix":"","source":"fern-metadata"},
-            {"name":"rust-sdk","repo":"mailchimp/mailchimp-marketing-rust-sdk","prefix":"","source":"fern-metadata"},
-            {"name":"cli","repo":"mailchimp/mailchimp-marketing-cli","prefix":"","source":"cargo"}
+            {"name":"typescript-sdk","repo":"mailchimp/mailchimp-marketing-typescript-sdk","prefix":"","source":"fern-metadata","publish":"github-release"},
+            {"name":"python-sdk","repo":"mailchimp/mailchimp-marketing-python-sdk","prefix":"","source":"fern-metadata","publish":"github-release"},
+            {"name":"go-sdk","repo":"mailchimp/mailchimp-marketing-go-sdk","prefix":"v","source":"fern-metadata","publish":"github-release"},
+            {"name":"java-sdk","repo":"mailchimp/mailchimp-marketing-java-sdk","prefix":"","source":"fern-metadata","publish":"github-release"},
+            {"name":"csharp-sdk","repo":"mailchimp/mailchimp-marketing-csharp-sdk","prefix":"","source":"fern-metadata","publish":"github-release"},
+            {"name":"php-sdk","repo":"mailchimp/mailchimp-marketing-php-sdk","prefix":"","source":"fern-metadata","publish":"github-release"},
+            {"name":"ruby-sdk","repo":"mailchimp/mailchimp-marketing-ruby-sdk","prefix":"","source":"fern-metadata","publish":"github-release"},
+            {"name":"swift-sdk","repo":"mailchimp/mailchimp-marketing-swift-sdk","prefix":"","source":"fern-metadata","publish":"github-release"},
+            {"name":"rust-sdk","repo":"mailchimp/mailchimp-marketing-rust-sdk","prefix":"","source":"fern-metadata","publish":"github-release"},
+            {"name":"cli","repo":"mailchimp/mailchimp-marketing-cli","prefix":"","source":"cargo","publish":"tag"}
           ]'
           if [ "${TARGET}" = "all" ]; then
             MATRIX=$(echo "${ALL}" | jq -c '[.[] | select(.name != "cli")]')
@@ -89,6 +92,7 @@ jobs:
           REPO: ${{ matrix.repo }}
           PREFIX: ${{ matrix.prefix }}
           SOURCE: ${{ matrix.source }}
+          PUBLISH: ${{ matrix.publish }}
         run: |
           if ! [[ "${VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$ ]]; then
             echo "::error::version must look like 1.2.3 (optionally with a -prerelease or +build suffix), got '${VERSION}'"
@@ -122,5 +126,17 @@ jobs:
             exit 1
           fi
 
-          gh release create "${TAG}" --repo "${REPO}" --target "${SHA}" --title "${TAG}" --generate-notes
-          echo "Created release ${TAG} on ${REPO} at ${SHA:0:7}." >> "$GITHUB_STEP_SUMMARY"
+          case "${PUBLISH}" in
+            github-release)
+              gh release create "${TAG}" --repo "${REPO}" --target "${SHA}" --title "${TAG}" --generate-notes
+              echo "Created release ${TAG} on ${REPO} at ${SHA:0:7}." >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            tag)
+              gh api "repos/${REPO}/git/refs" -f ref="refs/tags/${TAG}" -f sha="${SHA}" > /dev/null
+              echo "Pushed tag ${TAG} to ${REPO} at ${SHA:0:7}; the repo's release workflow creates the GitHub Release." >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            *)
+              echo "::error::unknown publish mode '${PUBLISH}'"
+              exit 1
+              ;;
+          esac
