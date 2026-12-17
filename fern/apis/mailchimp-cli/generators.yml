@@ -15,8 +15,36 @@ api:
         - ../mailchimp-openapi/group-names.yml
         - method-names.yml
 
+# Push and open PRs as mailchimp-api-bot instead of Fern's bot (same as the SDKs).
+whitelabel:
+  github:
+    username: mailchimp-api-bot
+    email: idi-api-core@intuit.com
+    token: ${WHITELABEL_TOKEN}
+
 groups:
+  # Regeneration for review: opens a PR in mailchimp-marketing-cli (generate-clis).
   cli:
+    generators:
+      - name: fern-cli-generator
+        version: 0.69.0
+        ir-version: v67
+        smart-casing: true
+        metadata:
+          license: Apache-2.0
+        config:
+          binaryName: mcapi
+          packageIdentity:
+            license: Apache-2.0
+            repository: https://github.com/mailchimp/mailchimp-marketing-cli
+            homepage: https://github.com/mailchimp/mailchimp-marketing-cli
+        github:
+          repository: mailchimp/mailchimp-marketing-cli
+          mode: pull-request
+  # Release: commits "Release X.Y.Z" to main and tags it, which starts the
+  # repo's release.yml (cargo-dist builds the binaries and the GitHub Release).
+  # Run via publish-marketing-cli with an explicit version.
+  cli-release:
     generators:
       - name: fern-cli-generator
         version: 0.69.0
