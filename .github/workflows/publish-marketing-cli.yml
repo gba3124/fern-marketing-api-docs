@@ -1,0 +1,38 @@
+name: publish-marketing-cli
+
+# Release the Mailchimp Marketing CLI (mcapi). Manual only.
+# Runs the cli-release group (mode: release): Fern commits "Release <version>"
+# to main in mailchimp/mailchimp-marketing-cli and tags it. The tag starts that
+# repo's release.yml, where cargo-dist builds the binaries and publishes the
+# GitHub Release. Review and merge the generate-clis PR first.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (e.g. 0.1.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      FERN_TOKEN: ${{ secrets.FERN_TOKEN }}
+      WHITELABEL_TOKEN: ${{ secrets.WHITELABEL_TOKEN }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "lts/*"
+
+      - name: Install Fern CLI
+        uses: fern-api/setup-fern-cli@d07601425e9c9ede8745d71ca75c4c462d98755d # v1.0.0
+
+      - name: Release mailchimp-cli ${{ inputs.version }}
+        run: fern generate --api mailchimp-cli --group cli-release --version ${{ inputs.version }} --retry-rate-limited --log-level debug
