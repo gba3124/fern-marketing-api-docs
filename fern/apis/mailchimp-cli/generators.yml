@@ -24,6 +24,8 @@ whitelabel:
 
 groups:
   # Regeneration for review: opens a PR in mailchimp-marketing-cli (generate-clis).
+  # To release, merge the PR and run publish-marketing-sdks with target: cli,
+  # which tags the merged commit; the repo's release.yml builds the binaries.
   cli:
     generators:
       - name: fern-cli-generator
@@ -45,30 +47,6 @@ groups:
         github:
           repository: mailchimp/mailchimp-marketing-cli
           mode: pull-request
-  # Release: commits "Release X.Y.Z" to main and tags it, which starts the
-  # repo's release.yml (cargo-dist builds the binaries and the GitHub Release).
-  # Run via publish-marketing-cli with an explicit version.
-  cli-release:
-    generators:
-      - name: fern-cli-generator
-        version: 0.69.0
-        ir-version: v67
-        smart-casing: true
-        metadata:
-          license: Apache-2.0
-        config:
-          binaryName: mcapi
-          packageIdentity:
-            license: Apache-2.0
-            description: Command-line interface for the Mailchimp Marketing API
-            authors:
-              - Mailchimp
-            keywords: [mailchimp, marketing, email, api, cli]
-            repository: https://github.com/mailchimp/mailchimp-marketing-cli
-            homepage: https://github.com/mailchimp/mailchimp-marketing-cli
-        github:
-          repository: mailchimp/mailchimp-marketing-cli
-          mode: release
   local-cli:
     generators:
       - name: fern-cli-generator
