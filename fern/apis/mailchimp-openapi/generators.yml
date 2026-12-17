@@ -37,8 +37,8 @@ groups:
           license: Apache-2.0
         output:
           location: npm
-          package-name: "@intuit-mailchimp/mailchimp-marketing"
-          token: ${NPM_TOKEN}
+          package-name: "@mailchimp-dev/mailchimp-marketing"
+          token: OIDC
         github:
           repository: mailchimp/mailchimp-marketing-typescript-sdk
           mode: pull-request
@@ -78,7 +78,7 @@ groups:
           license: Apache-2.0
         output:
           location: pypi
-          package-name: mailchimp-marketing
+          package-name: mailchimp-marketing-sdk
         github:
           repository: mailchimp/mailchimp-marketing-python-sdk
           mode: pull-request
@@ -349,7 +349,7 @@ groups:
           license: Apache-2.0
         output:
           location: npm
-          package-name: "@mailchimp/mailchimp-marketing"
+          package-name: "@mailchimp-dev/mailchimp-marketing"
           token: OIDC
         github:
           repository: mailchimp/mailchimp-marketing-typescript-sdk
@@ -390,7 +390,7 @@ groups:
           license: Apache-2.0
         output:
           location: pypi
-          package-name: mailchimp-marketing
+          package-name: mailchimp-marketing-sdk
           token: OIDC
         github:
           repository: mailchimp/mailchimp-marketing-python-sdk
