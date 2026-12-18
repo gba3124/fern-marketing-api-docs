@@ -7,10 +7,15 @@ name: generate-clis
 on:
   workflow_dispatch:
     inputs:
+      version:
+        description: "CLI version for the PR (e.g. 0.1.0). Empty = Fern picks the next version. Release it with publish-marketing-sdks (target: cli)."
+        required: false
+        type: string
+        default: ""
       api:
         description: "Which CLI to generate"
         type: choice
-        default: all
+        default: mailchimp-cli
         options:
           - all
           - mailchimp-cli
@@ -52,4 +57,16 @@ jobs:
       - name: Generate ${{ matrix.api }}
         env:
           FERN_TOKEN: ${{ secrets.FERN_TOKEN }}
-        run: fern generate --api ${{ matrix.api }} --group cli --retry-rate-limited --log-level debug
+          # mailchimp-cli opens its PR as mailchimp-api-bot (whitelabel in generators.yml).
+          WHITELABEL_TOKEN: ${{ secrets.WHITELABEL_TOKEN }}
+          CLI_VERSION: ${{ inputs.version }}
+        run: |
+          VERSION_ARGS=()
+          if [ -n "${CLI_VERSION}" ]; then
+            if ! [[ "${CLI_VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$ ]]; then
+              echo "::error::version must look like 1.2.3 (optionally with a -prerelease or +build suffix), got '${CLI_VERSION}'"
+              exit 1
+            fi
+            VERSION_ARGS=(--version "${CLI_VERSION}")
+          fi
+          fern generate --api ${{ matrix.api }} --group cli "${VERSION_ARGS[@]}" --retry-rate-limited --log-level debug

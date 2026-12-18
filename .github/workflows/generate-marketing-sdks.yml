@@ -2,9 +2,20 @@ name: generate-marketing-sdks
 
 # Manually generate the Mailchimp Marketing API SDKs. Each group opens a
 # pull request on its fern-demo/mailchimp-<lang>-sdk repo (mode: pull-request).
+#
+# Optional `version`: the regeneration PR sets that SDK version. To release,
+# merge the PR and push a tag for that version on the merged commit; the SDK
+# repo's ci.yml publishes on the tag. (Fern's recommendation, so no
+# "Release X.Y.Z" commit lands on main outside Replay.) Leave it empty to let
+# Fern pick the next version.
 on:
   workflow_dispatch:
     inputs:
+      version:
+        description: "SDK version for the PR (e.g. 1.0.6). Empty = Fern picks the next version."
+        required: false
+        type: string
+        default: ""
       group:
         description: "Which SDK group to generate"
         type: choice
@@ -60,4 +71,14 @@ jobs:
           FERN_TOKEN: ${{ secrets.FERN_TOKEN }}
           WHITELABEL_TOKEN: ${{ secrets.WHITELABEL_TOKEN }}
           RUBYGEMS_API_KEY: ${{ secrets.RUBYGEMS_API_KEY }}
-        run: fern generate --api mailchimp-openapi --group ${{ matrix.group }} --retry-rate-limited --log-level debug
+          SDK_VERSION: ${{ inputs.version }}
+        run: |
+          VERSION_ARGS=()
+          if [ -n "${SDK_VERSION}" ]; then
+            if ! [[ "${SDK_VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$ ]]; then
+              echo "::error::version must look like 1.2.3 (optionally with a -prerelease or +build suffix), got '${SDK_VERSION}'"
+              exit 1
+            fi
+            VERSION_ARGS=(--version "${SDK_VERSION}")
+          fi
+          fern generate --api mailchimp-openapi --group ${{ matrix.group }} "${VERSION_ARGS[@]}" --retry-rate-limited --log-level debug

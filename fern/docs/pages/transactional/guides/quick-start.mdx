@@ -9,13 +9,25 @@ description: Use this guide to start using the Mailchimp Transactional API to se
 
 ## At a glance
 
+Mailchimp Transactional, formerly known as Mandrill, is Mailchimp's API for sending transactional emails: one-to-one messages triggered by something a user does, like a password reset, an order confirmation, or a shipping notification. It's a separate product from the [Marketing API](/marketing), which handles bulk campaigns sent to an audience. You'll still see the Mandrill name in a few places, including the `mandrillapp.com` API host used below.
+
 This guide will give you everything you need to start using the Mailchimp Transactional API to send fast, personalized transactional emails. We’ll cover creating a Mailchimp Transactional account, generating your API key, installing the client library for your preferred language, and making your first call to the Transactional API. 
 
 <Note>
 **Note**: There are actually two routes for sending through Mailchimp Transactional: via the Transactional API, or via SMTP. If you’re just getting started with Mailchimp Transactional, you can check out [the breakdown in the docs](/transactional/docs/fundamentals/#sending-via-the-api-or-smtp) to figure out which route is right for you. If you’d prefer to send via SMTP, review credentials, configuration, and a full index of custom SMTP headers in the [SMTP docs](/transactional/docs/smtp-integration).
 </Note>
 
+## Before you begin
+
+- You need a Mailchimp account. If you don't have one, you can [sign up for Mailchimp](https://login.mailchimp.com/signup/?entrypoint=mandrill).
+- To use the full version of Mailchimp Transactional, not just the demo, you need a Mailchimp Standard plan or higher. You can enable it from the [Billing section of your account](https://us1.admin.mailchimp.com/account/billing-plan/).
+- If you already have a Mailchimp Transactional (formerly Mandrill) account, skip ahead to [Generate your API key](#generate-your-api-key).
+
 ## Create an account
+
+<Info>
+**Plan requirement**: To use the full Transactional API, you need a Mailchimp Standard plan or higher. You can try the [Mailchimp Transactional demo](https://mailchimp.com/help/transactional-email-demo/) with any plan, but demo accounts have limited sending.
+</Info>
 
 If you don't have a Mailchimp Transactional account, you’ll need to [create one](https://login.mailchimp.com/signup/?entrypoint=mandrill&locale=en) in order to get started using the API. If you have a Mailchimp Standard plan or higher, you can enable Mailchimp Transactional from the [Monthly plans or credits page of your account](https://us1.admin.mailchimp.com/account/billing-plan/).
 
@@ -26,10 +38,20 @@ You authenticate a request to the Transactional API using an API key. 
 To generate one: 
 
 1. Navigate to the [**Settings**](https://mandrillapp.com/settings) of your Mailchimp Transactional account and look for the **API Keys** section
-2. Click **Create New Key** and give it a description.  Copy the generated key immediately and store it in a secure location. You won’t be able to see or copy the key once you finish generating it.
+2. Click **Create New Key** and give it a description.  Copy the generated key immediately and store it in a secure location.
+
+<Warning>
+**Copy your key now**: You won’t be able to see or copy the key once you finish generating it. If you lose the key before saving it, you must delete it and generate a new one.
+</Warning>
+
+To test your key, follow the steps in [Make your first API call](#make-your-first-api-call) below.
 
 <Note>
 **Note**: It’s important to remember that your Mailchimp Transactional API key provides full account access, so you should keep it secure, as you would a password.
+</Note>
+
+<Note>
+**Note**: Store your API key in an environment variable, such as `MANDRILL_API_KEY`, and read it at runtime instead of hardcoding it in your application code. The examples in this guide use the `YOUR_API_KEY` placeholder for readability.
 </Note>
 
 ## Install the client library for your language

@@ -1,41 +1,48 @@
 name: publish-marketing-sdks
 
-# Publish the Mailchimp Marketing SDKs to their registries (mode: release).
-# Manual only. Requires registry credentials/OIDC trust to be configured first:
-#   - OIDC trusted publishing (no long-lived token): npm (TypeScript), PyPI
-#     (Python), NuGet (C#) — needs `id-token: write` (below) + a NUGET_USER
-#     secret for NuGet.
-#   - Tokens (Fern has no OIDC for these): RUBYGEMS_API_KEY (Ruby),
-#     CRATES_IO_API_KEY (Rust), MAVEN_USERNAME/PASSWORD + MAVEN_SIGNATURE_*
-#     (Java, incl. GPG signing).
-#   - Go / Swift publish via a git tag; PHP via a git tag + a Packagist webhook
-#     on the SDK repo (no registry secret in Fern).
+# Release the Mailchimp Marketing SDKs and CLI by tagging the merged
+# regeneration commit in each repo. Manual only.
+#
+# Release process:
+#   1. Run generate-marketing-sdks (or generate-clis) with the version to
+#      release. Review and merge the regeneration PR it opens.
+#   2. Run this workflow with the same version. For each selected repo it
+#      checks that main is at that version, then creates a GitHub release and
+#      tag on main's latest commit. The repo's own workflow publishes on the
+#      tag (npm, PyPI, NuGet, Maven Central, RubyGems, crates.io, Packagist,
+#      Go proxy, Swift Package Index; GitHub Release binaries for the CLI).
+#
+# This replaces running Fern with mode: release, which committed
+# "Release X.Y.Z" straight to main and made Fern Replay capture those commits
+# as customizations (Fern's recommendation, 2026-12). Tags are created with
+# WHITELABEL_TOKEN (mailchimp-api-bot) so they start the repos' workflows;
+# tags created with the built-in GITHUB_TOKEN would not.
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Release version (e.g. 1.0.0)"
+        description: "Version to release (e.g. 1.0.6). Must match the version on main."
         required: true
         type: string
-      group:
-        description: "Which SDK to publish"
+      target:
+        description: "What to release (all = the nine SDKs, not the CLI)"
         type: choice
         default: all
         options:
           - all
-          - typescript-sdk-release
-          - python-sdk-release
-          - go-sdk-release
-          - java-sdk-release
-          - csharp-sdk-release
-          - php-sdk-release
-          - ruby-sdk-release
-          - swift-sdk-release
-          - rust-sdk-release
+          - typescript-sdk
+          - python-sdk
+          - go-sdk
+          - java-sdk
+          - csharp-sdk
+          - php-sdk
+          - ruby-sdk
+          - swift-sdk
+          - rust-sdk
+          - cli
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
   prepare:
@@ -44,52 +51,92 @@ jobs:
       matrix: ${{ steps.set.outputs.matrix }}
     steps:
       - id: set
+        env:
+          TARGET: ${{ inputs.target }}
         run: |
-          if [ "${{ inputs.group }}" = "all" ]; then
-            echo 'matrix=["typescript-sdk-release","python-sdk-release","go-sdk-release","java-sdk-release","csharp-sdk-release","php-sdk-release","ruby-sdk-release","swift-sdk-release","rust-sdk-release"]' >> "$GITHUB_OUTPUT"
+          # name | repository | tag prefix | where main records its version |
+          # publish: github-release = create a GitHub release + tag; tag = push only
+          # the tag (the CLI's cargo-dist release.yml creates the GitHub Release
+          # itself, after the binaries are built)
+          ALL='[
+            {"name":"typescript-sdk","repo":"mailchimp/mailchimp-marketing-typescript-sdk","prefix":"","source":"fern-metadata","publish":"github-release"},
+            {"name":"python-sdk","repo":"mailchimp/mailchimp-marketing-python-sdk","prefix":"","source":"fern-metadata","publish":"github-release"},
+            {"name":"go-sdk","repo":"mailchimp/mailchimp-marketing-go-sdk","prefix":"v","source":"fern-metadata","publish":"github-release"},
+            {"name":"java-sdk","repo":"mailchimp/mailchimp-marketing-java-sdk","prefix":"","source":"fern-metadata","publish":"github-release"},
+            {"name":"csharp-sdk","repo":"mailchimp/mailchimp-marketing-csharp-sdk","prefix":"","source":"fern-metadata","publish":"github-release"},
+            {"name":"php-sdk","repo":"mailchimp/mailchimp-marketing-php-sdk","prefix":"","source":"fern-metadata","publish":"github-release"},
+            {"name":"ruby-sdk","repo":"mailchimp/mailchimp-marketing-ruby-sdk","prefix":"","source":"fern-metadata","publish":"github-release"},
+            {"name":"swift-sdk","repo":"mailchimp/mailchimp-marketing-swift-sdk","prefix":"","source":"fern-metadata","publish":"github-release"},
+            {"name":"rust-sdk","repo":"mailchimp/mailchimp-marketing-rust-sdk","prefix":"","source":"fern-metadata","publish":"github-release"},
+            {"name":"cli","repo":"mailchimp/mailchimp-marketing-cli","prefix":"","source":"cargo","publish":"tag"}
+          ]'
+          if [ "${TARGET}" = "all" ]; then
+            MATRIX=$(echo "${ALL}" | jq -c '[.[] | select(.name != "cli")]')
           else
-            echo 'matrix=["${{ inputs.group }}"]' >> "$GITHUB_OUTPUT"
+            MATRIX=$(echo "${ALL}" | jq -c --arg t "${TARGET}" '[.[] | select(.name == $t)]')
           fi
+          echo "matrix=${MATRIX}" >> "$GITHUB_OUTPUT"
 
-  publish:
+  release:
     needs: prepare
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      id-token: write          # OIDC trusted publishing (npm / PyPI / NuGet)
     strategy:
       fail-fast: false
-      max-parallel: 3
       matrix:
-        group: ${{ fromJSON(needs.prepare.outputs.matrix) }}
-    env:
-      FERN_TOKEN: ${{ secrets.FERN_TOKEN }}
-      WHITELABEL_TOKEN: ${{ secrets.WHITELABEL_TOKEN }}
-      # OIDC: npm/PyPI need no secret; NuGet needs the nuget.org account handle.
-      NUGET_USER: ${{ secrets.NUGET_USER }}
-      # token-only registries:
-      MAVEN_USERNAME: ${{ secrets.MAVEN_USERNAME }}
-      MAVEN_PASSWORD: ${{ secrets.MAVEN_PASSWORD }}
-      MAVEN_SIGNATURE_SECRET_KEY_ID: ${{ secrets.MAVEN_SIGNATURE_SECRET_KEY_ID }}
-      MAVEN_SIGNATURE_PASSWORD: ${{ secrets.MAVEN_SIGNATURE_PASSWORD }}
-      MAVEN_SIGNATURE_SECRET_KEY: ${{ secrets.MAVEN_SIGNATURE_SECRET_KEY }}
-      RUBYGEMS_API_KEY: ${{ secrets.RUBYGEMS_API_KEY }}
-      CRATES_IO_API_KEY: ${{ secrets.CRATES_IO_API_KEY }}
-      # Token fallbacks — only if you switch the OIDC groups back to tokens:
-      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-      # PYPI_TOKEN: ${{ secrets.PYPI_TOKEN }}
-      # NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        include: ${{ fromJSON(needs.prepare.outputs.matrix) }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Tag ${{ matrix.name }}
+        env:
+          GH_TOKEN: ${{ secrets.WHITELABEL_TOKEN }}
+          VERSION: ${{ inputs.version }}
+          REPO: ${{ matrix.repo }}
+          PREFIX: ${{ matrix.prefix }}
+          SOURCE: ${{ matrix.source }}
+          PUBLISH: ${{ matrix.publish }}
+        run: |
+          if ! [[ "${VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::version must look like 1.2.3 (optionally with a -prerelease or +build suffix), got '${VERSION}'"
+            exit 1
+          fi
+          TAG="${PREFIX}${VERSION}"
 
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: "lts/*"
+          SHA=$(gh api "repos/${REPO}/commits/main" --jq .sha)
 
-      - name: Install Fern CLI
-        uses: fern-api/setup-fern-cli@d07601425e9c9ede8745d71ca75c4c462d98755d # v1.0.0
+          case "${SOURCE}" in
+            fern-metadata)
+              FOUND=$(gh api "repos/${REPO}/contents/.fern/metadata.json?ref=${SHA}" --jq .content | base64 -d | jq -r .sdkVersion)
+              ;;
+            cargo)
+              FOUND=$(gh api "repos/${REPO}/contents/Cargo.toml?ref=${SHA}" --jq .content | base64 -d | sed -n 's/^version = "\(.*\)"$/\1/p' | head -n 1)
+              ;;
+            *)
+              echo "::error::unknown version source '${SOURCE}'"
+              exit 1
+              ;;
+          esac
+          FOUND="${FOUND#v}"
 
-      - name: Publish ${{ matrix.group }}
-        run: fern generate --api mailchimp-openapi --group ${{ matrix.group }} --version ${{ inputs.version }} --retry-rate-limited --log-level debug
+          if [ "${FOUND}" != "${VERSION}" ]; then
+            echo "::error::${REPO} main (${SHA:0:7}) is at version '${FOUND}', not '${VERSION}'. Regenerate with version ${VERSION}, merge the PR, then run this again."
+            exit 1
+          fi
+
+          if gh api "repos/${REPO}/git/ref/tags/${TAG}" > /dev/null 2>&1; then
+            echo "::error::${REPO} already has tag ${TAG}."
+            exit 1
+          fi
+
+          case "${PUBLISH}" in
+            github-release)
+              gh release create "${TAG}" --repo "${REPO}" --target "${SHA}" --title "${TAG}" --generate-notes
+              echo "Created release ${TAG} on ${REPO} at ${SHA:0:7}." >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            tag)
+              gh api "repos/${REPO}/git/refs" -f ref="refs/tags/${TAG}" -f sha="${SHA}" > /dev/null
+              echo "Pushed tag ${TAG} to ${REPO} at ${SHA:0:7}; the repo's release workflow creates the GitHub Release." >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            *)
+              echo "::error::unknown publish mode '${PUBLISH}'"
+              exit 1
+              ;;
+          esac
