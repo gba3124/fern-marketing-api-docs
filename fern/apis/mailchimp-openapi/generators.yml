@@ -35,6 +35,7 @@ groups:
         smart-casing: true
         metadata:
           license: Apache-2.0
+          package-description: "Official SDK for the Mailchimp Marketing API"
         output:
           location: npm
           package-name: "@mailchimp-dev/mailchimp-marketing"
@@ -64,6 +65,7 @@ groups:
           noSerdeLayer: false
           includeApiReference: true
           packageJson:
+            description: "Official SDK for the Mailchimp Marketing API"
             license: Apache-2.0
             # Ship NOTICE in the npm package (Apache-2.0 section 4(d)); arrays merge
             # with the generated "files" list, so dist/README/LICENSE stay.
@@ -80,6 +82,7 @@ groups:
         smart-casing: true
         metadata:
           license: Apache-2.0
+          package-description: "Official SDK for the Mailchimp Marketing API"
         output:
           location: pypi
           package-name: mailchimp-marketing-sdk
@@ -113,6 +116,7 @@ groups:
         smart-casing: true
         metadata:
           license: Apache-2.0
+          package-description: "Official SDK for the Mailchimp Marketing API"
         github:
           repository: mailchimp/mailchimp-marketing-go-sdk
           mode: pull-request
@@ -142,6 +146,7 @@ groups:
         smart-casing: true
         metadata:
           license: Apache-2.0
+          package-description: "Official SDK for the Mailchimp Marketing API"
         output:
           location: maven
           coordinate: com.mailchimp:mailchimp-marketing
@@ -175,6 +180,7 @@ groups:
         smart-casing: true
         metadata:
           license: Apache-2.0
+          package-description: "Official SDK for the Mailchimp Marketing API"
         output:
           location: nuget
           package-name: Mailchimp.Marketing
@@ -204,10 +210,11 @@ groups:
   php-sdk:
     generators:
       - name: fernapi/fern-php-sdk
-        version: 2.34.1
+        version: 2.34.2
         smart-casing: true
         metadata:
           license: Apache-2.0
+          package-description: "Official SDK for the Mailchimp Marketing API"
         github:
           repository: mailchimp/mailchimp-marketing-php-sdk
           mode: pull-request
@@ -232,6 +239,7 @@ groups:
           clientName: MailchimpClient
           packageName: mailchimp/marketing-sdk
           composerJson:
+            description: "Official SDK for the Mailchimp Marketing API"
             license: "Apache-2.0"
 
   ruby-sdk:
@@ -241,6 +249,7 @@ groups:
         smart-casing: true
         metadata:
           license: Apache-2.0
+          package-description: "Official SDK for the Mailchimp Marketing API"
         output:
           location: rubygems
           package-name: mailchimp-marketing
@@ -280,6 +289,7 @@ groups:
         smart-casing: true
         metadata:
           license: Apache-2.0
+          package-description: "Official SDK for the Mailchimp Marketing API"
         github:
           repository: mailchimp/mailchimp-marketing-swift-sdk
           mode: pull-request
@@ -310,6 +320,7 @@ groups:
         smart-casing: true
         metadata:
           license: Apache-2.0
+          package-description: "Official SDK for the Mailchimp Marketing API"
         github:
           repository: mailchimp/mailchimp-marketing-rust-sdk
           mode: pull-request
@@ -332,6 +343,7 @@ groups:
             SPDX-License-Identifier: Apache-2.0
           crateName: mailchimp_marketing
           clientClassName: MailchimpClient
+          packageDescription: "Official SDK for the Mailchimp Marketing API"
           packageLicense: Apache-2.0
           packageRepository: https://github.com/mailchimp/mailchimp-marketing-rust-sdk
           # Adds rustls-tls so the generated reqwest dependency can make HTTPS requests.
