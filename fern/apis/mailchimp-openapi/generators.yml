@@ -334,3 +334,9 @@ groups:
           clientClassName: MailchimpClient
           packageLicense: Apache-2.0
           packageRepository: https://github.com/mailchimp/mailchimp-marketing-rust-sdk
+          # Adds rustls-tls so the generated reqwest dependency can make HTTPS requests.
+          extraDependencies:
+            reqwest:
+              version: "0.12"
+              features: ["json", "stream", "gzip", "rustls-tls"]
+              defaultFeatures: false
