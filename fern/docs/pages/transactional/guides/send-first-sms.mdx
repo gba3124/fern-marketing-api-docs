@@ -34,17 +34,45 @@ With everything set up, we can start sending SMS messages.
 Using the [send-sms API endpoint](/transactional/api/messages/send-sms), the minimum **required** fields to make an SMS send are:
 
 - `key` (string field): valid Mailchimp Transactional API key
-- `message` (object field): body of the message that must include the following parameters: `to` (string field): valid phone # of recipient. Required format: E.164 `from` (string field): valid phone # of approved SMS program. Required format: alphanumeric. Must be one of three: 1) E.164 phone number, 2) short code, 3) alphanumeric sender string in EU`text` (string field): SMS content to be sent`consent` (string field): consent type for the message. Possible values: "`onetime`", "`recurring`", or "`recurring-no-confirm`"
+- `message` (object field): body of the message. Must include:
+  - `sms` (object field): the SMS content and delivery details. Must include:
+    - `text` (string field): SMS content to be sent
+    - `to` (string field): valid phone # of recipient. Required format: E.164
+    - `from` (string field): valid phone # of approved SMS program. Required format: alphanumeric. Must be one of three: 1) E.164 phone number, 2) short code, 3) alphanumeric sender string in EU
+    - `consent` (string field): consent type for the message. Possible values: "`onetime`", "`recurring`", or "`recurring-no-confirm`"
+    - `track_clicks` (boolean field, optional): whether to track clicks on links in the message
 
 An example SMS send may look like this:
 
 ```bash
-MESSAGE='{"key": "$YOUR_API_KEY","message": {"sms": {"text": "Hello from Mandrill SMS! Visit https://example.com for more info.","to": "+0000000000", "from": "+0000000000", "consent": "onetime","track_clicks": true}}}' 
-  
 curl -X POST https://mandrillapp.com/api/1.1/messages/send-sms \
+  -H "Content-Type: application/json" \
+  -d '{
+    "key": "YOUR_API_KEY",
+    "message": {
+      "sms": {
+        "text": "Hello from Mailchimp Transactional SMS! Visit https://example.com for more info.",
+        "to": "+15550000000",
+        "from": "+15550000001",
+        "consent": "onetime",
+        "track_clicks": true
+      }
+    }
+  }'
+```
+
+## Add an image or other media (MMS)
+
+To send a picture, short video, or other media with your message, add a `media_url` field to the `sms` object. Set it to a link to a publicly accessible file that is 500KB or smaller. The `text` field is still required and is delivered with the media. MMS requires API v1.5, so use `/api/1.5/` in the request URL:
+
+```bash
+MESSAGE='{"key": "$YOUR_API_KEY","message": {"sms": {"text": "Your order has shipped! Here is your receipt.","media_url": "https://example.com/receipt.png","to": "+0000000000", "from": "+0000000000", "consent": "onetime"}}}'
+
+curl -X POST https://mandrillapp.com/api/1.5/messages/send-sms \
   -H "Content-Type: application/json" \
   -d "$MESSAGE"
 ```
 
+For supported file types and other requirements, see [MMS messages](/transactional/docs/transactional-sms#mms-messages).
 
 For more information about this endpoint and accepted parameters, review the [API reference documentation](/transactional/api/messages/send-sms).

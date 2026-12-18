@@ -15,6 +15,12 @@ This guide will give you everything you need to start using the Mailchimp Transa
 **Note**: There are actually two routes for sending through Mailchimp Transactional: via the Transactional API, or via SMTP. If you’re just getting started with Mailchimp Transactional, you can check out [the breakdown in the docs](/transactional/docs/fundamentals/#sending-via-the-api-or-smtp) to figure out which route is right for you. If you’d prefer to send via SMTP, review credentials, configuration, and a full index of custom SMTP headers in the [SMTP docs](/transactional/docs/smtp-integration).
 </Note>
 
+## Before you begin
+
+- You need a Mailchimp account. If you don't have one, you can [sign up for Mailchimp](https://login.mailchimp.com/signup/?entrypoint=mandrill).
+- To use the full version of Mailchimp Transactional, not just the demo, you need a Mailchimp Standard plan or higher. You can enable it from the [Billing section of your account](https://us1.admin.mailchimp.com/account/billing-plan/).
+- If you already have a Mailchimp Transactional (formerly Mandrill) account, skip ahead to [Generate your API key](#generate-your-api-key).
+
 ## Create an account
 
 <Info>
@@ -40,17 +46,19 @@ To generate one: 
 **Note**: It’s important to remember that your Mailchimp Transactional API key provides full account access, so you should keep it secure, as you would a password.
 </Note>
 
+<Note>
+**Note**: Store your API key in an environment variable, such as `MANDRILL_API_KEY`, and read it at runtime instead of hardcoding it in your application code. The examples in this guide use the `YOUR_API_KEY` placeholder for readability.
+</Note>
+
 ## Install the client library for your language
 
 You can make calls to the Transactional API with whichever method you usually use to make HTTP requests, but Mailchimp offers [client libraries](/tools) that make interacting with the API even simpler. 
 
+If you're using cURL, no installation is needed — skip ahead to the next step.
+
 To install the client library for your preferred language: 
 
 <CodeBlocks>
-```bash title="cURL"
-# No client installation necessary; just using curl
-```
-
 ```javascript title="Node"
 yarn add @mailchimp/mailchimp_transactional
 # OR
@@ -116,7 +124,7 @@ run();
 require 'MailchimpTransactional'
 
 begin
-  client = MailchimpTransactional::Client.new(ENV[‘YOUR_API_KEY’])
+  client = MailchimpTransactional::Client.new('YOUR_API_KEY')
   result = client.users.ping() # => 'PONG!'
   p result
 rescue MailchimpTransactional::ApiError => e
