@@ -138,6 +138,7 @@ groups:
 
             SPDX-License-Identifier: Apache-2.0
           clientName: MailchimpClient
+          offsetSemantics: item-index
 
   java-sdk:
     generators:
@@ -172,6 +173,7 @@ groups:
             SPDX-License-Identifier: Apache-2.0
           client-class-name: MailchimpClient
           package-prefix: com.mailchimp.marketing
+          offset-semantics: item-index
 
   csharp-sdk:
     generators:
