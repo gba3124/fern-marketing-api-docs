@@ -7,10 +7,15 @@ name: generate-clis
 on:
   workflow_dispatch:
     inputs:
+      version:
+        description: "CLI version for the PR (e.g. 0.1.0). Empty = Fern picks the next version. Release it with publish-marketing-sdks (target: cli)."
+        required: false
+        type: string
+        default: ""
       api:
         description: "Which CLI to generate"
         type: choice
-        default: all
+        default: mailchimp-cli
         options:
           - all
           - mailchimp-cli
@@ -39,17 +44,29 @@ jobs:
         api: ${{ fromJSON(needs.prepare.outputs.matrix) }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "lts/*"
 
       - name: Install Fern CLI tool
-        uses: fern-api/setup-fern-cli@v1
+        uses: fern-api/setup-fern-cli@d07601425e9c9ede8745d71ca75c4c462d98755d # v1.0.0
 
       - name: Generate ${{ matrix.api }}
         env:
           FERN_TOKEN: ${{ secrets.FERN_TOKEN }}
-        run: fern generate --api ${{ matrix.api }} --group cli --retry-rate-limited --log-level debug
+          # mailchimp-cli opens its PR as mailchimp-api-bot (whitelabel in generators.yml).
+          WHITELABEL_TOKEN: ${{ secrets.WHITELABEL_TOKEN }}
+          CLI_VERSION: ${{ inputs.version }}
+        run: |
+          VERSION_ARGS=()
+          if [ -n "${CLI_VERSION}" ]; then
+            if ! [[ "${CLI_VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$ ]]; then
+              echo "::error::version must look like 1.2.3 (optionally with a -prerelease or +build suffix), got '${CLI_VERSION}'"
+              exit 1
+            fi
+            VERSION_ARGS=(--version "${CLI_VERSION}")
+          fi
+          fern generate --api ${{ matrix.api }} --group cli "${VERSION_ARGS[@]}" --retry-rate-limited --log-level debug
