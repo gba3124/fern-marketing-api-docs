@@ -68,7 +68,7 @@ When our users email `todo@checkcheckcheck.example.com`, we want to process thos
 In Mailchimp Transactional, configuring the “local” part of the email address (everything before the @) and the corresponding webhook is collectively referred to as setting up a Mailbox Route. To add a new route, click the dropdown next to the **Test DNS Settings** button, select **Routes**, and then select the **Add New Route** button. 
 
 <Note>
-**Note**: Mailchimp will verify that your application can receive requests at your webhook URL. At minimum, your server should be able to accept incoming POST requests to the URL you plan to use. If your webhook URL isn’t set up but you’d still like to test a route, a service like [RequestBin](https://requestbin.com/) will give you a URL you can use in the short term.
+**Note**: Mailchimp will verify that your application can receive requests at your webhook URL. At minimum, your server should be able to accept incoming POST requests to the URL you plan to use. If your webhook URL isn’t set up but you’d still like to test a route, a service like [AnyHook's webhook tester](https://anyhook.net/webhook-tester) will give you a URL you can use in the short term.
 </Note>
 
 Enter “`todo`” as the receiving email address and the URL for your webhook, and then click **Save**.

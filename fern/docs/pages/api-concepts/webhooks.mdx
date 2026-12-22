@@ -26,7 +26,7 @@ For the purposes of this guide, we run a messaging app for vegetarians called Ch
 
 ## Set up your callback URL
 
-In order to create our webhook, we need to provide a callback URL that accepts HTTP POST requests. In the sample code below, you’ll see an example of what your application code might look like, but if you just want to test out a webhook to see what the payloads look like without setting up and deploying the webhook handler in your application, you can also use a service like [RequestBin](https://requestbin.com/) to stand up a callback URL without deploying anything.
+In order to create our webhook, we need to provide a callback URL that accepts HTTP POST requests. In the sample code below, you’ll see an example of what your application code might look like, but if you just want to test out a webhook to see what the payloads look like without setting up and deploying the webhook handler in your application, you can also use a service like [AnyHook's webhook tester](https://anyhook.net/webhook-tester) to stand up a callback URL without deploying anything.
 
 When a webhook triggers based on your configured settings, Mailchimp sends an HTTP POST request to the URL you specified. If the URL is unavailable or takes more than 10 seconds to respond, the request is canceled and the system will try again later. Retries happen at increasing intervals over the course of 75 minutes. Excessive or unresponsive webhook requests may be dropped or disabled at Mailchimp’s discretion.
 
